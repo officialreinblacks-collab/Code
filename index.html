@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reinblack's Super Coding - Master IDE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vscode: {
+                            bg: 'var(--bg-color, #1e1e1e)',
+                            sidebar: 'var(--sidebar-color, #252526)',
+                            active: 'var(--active-color, #37373d)',
+                            accent: 'var(--accent-color, #007acc)',
+                            accentHover: 'var(--accent-hover, #0062a3)',
+                            border: 'var(--border-color, #3c3c3c)',
+                            text: 'var(--text-color, #cccccc)',
+                            lightText: 'var(--light-text, #858585)',
+                            terminalBg: 'var(--terminal-bg, #1e1e1e)',
+                            problemBg: 'var(--problem-bg, #2d1f21)',
+                            problemBorder: 'var(--problem-border, #5a2d30)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base Palette Variables mapping standard themes */
+        :root {
+            --bg-color: #1e1e1e;
+            --sidebar-color: #252526;
+            --active-color: #37373d;
+            --accent-color: #007acc;
+            --accent-hover: #0062a3;
+            --border-color: #3c3c3c;
+            --text-color: #cccccc;
+            --light-text: #858585;
+            --terminal-bg: #151515;
+            --problem-bg: #2d1f21;
+            --problem-border: #5a2d30;
+        }
+
+        /* Dracula Theme Setup */
+        .theme-dracula {
+            --bg-color: #282a36;
+            --sidebar-color: #21222c;
+            --active-color: #44475a;
+            --accent-color: #bd93f9;
+            --accent-hover: #ff79c6;
+            --border-color: #44475a;
+            --text-color: #f8f8f2;
+            --light-text: #6272a4;
+            --terminal-bg: #1e1f29;
+            --problem-bg: #341e2a;
+            --problem-border: #ff5555;
+        }
+
+        /* Monokai Theme Setup */
+        .theme-monokai {
+            --bg-color: #272822;
+            --sidebar-color: #1e1f1c;
+            --active-color: #3e3d32;
+            --accent-color: #a6e22e;
+            --accent-hover: #f92672;
+            --border-color: #3e3d32;
+            --text-color: #f8f8f2;
+            --light-text: #75715e;
+            --terminal-bg: #141411;
+            --problem-bg: #3e1b1b;
+            --problem-border: #f92672;
+        }
+
+        /* Github Light Theme Setup */
+        .theme-light {
+            --bg-color: #ffffff;
+            --sidebar-color: #f6f8fa;
+            --active-color: #eaeef2;
+            --accent-color: #0969da;
+            --accent-hover: #1f883d;
+            --border-color: #d0d7de;
+            --text-color: #24292f;
+            --light-text: #57606a;
+            --terminal-bg: #f6f8fa;
+            --problem-bg: #fff0f0;
+            --problem-border: #cf222e;
+        }
+
+        /* Scrollbars customization */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--active-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-color);
+        }
+        
+        .line-numbers {
+            font-family: 'Courier New', Courier, monospace;
+            text-align: right;
+            user-select: none;
+        }
+        .code-input {
+            font-family: 'Courier New', Courier, monospace;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+  /* Markdown rendering classes */
+        .markdown-body h1 { @apply text-xl font-bold my-2 text-white; }
+        .markdown-body h2 { @apply text-lg font-bold my-2 text-white; }
+        .markdown-body p { @apply my-1 text-vscode-text; }
+        .markdown-body code { @apply bg-black/40 px-1 py-0.5 rounded text-sm text-yellow-400 font-mono; }
+        .markdown-body pre { @apply bg-black/60 p-3 rounded my-2 overflow-x-auto border border-vscode-border font-mono text-sm text-green-400; }
+        .markdown-body ul { @apply list-disc list-inside my-1; }
+        
+        #suggestions-dropdown {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-vscode-bg text-vscode-text flex flex-col h-screen overflow-hidden font-sans transition-colors duration-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[#323233] h-12 flex items-center justify-between px-4 border-b border-vscode-border shrink-0 select-none text-white">
+        <div class="flex items-center space-x-3">
+            <div class="w-6 h-6 bg-vscode-accent rounded flex items-center justify-center text-white font-bold text-xs shadow-md">
+                R
+            </div>
+            <div>
+                <span class="font-bold text-sm tracking-wide">Reinblack's Super Coding</span>
+                <span class="text-[9px] bg-vscode-accent text-white px-1.5 py-0.5 rounded font-mono ml-2">MASTER IDE</span>
+            </div>
+        </div>
+
+        <!-- Global Action Controls -->
+        <div class="flex items-center space-x-2">
+            <!-- Formatter Button -->
+            <button onclick="formatDocument()" class="flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded text-xs font-semibold shadow transition" title="Auto-Format document text code spacing">
+                <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Format Document</span>
+            </button>
+            <!-- Auto compile toggle -->
+            <div class="hidden md:flex items-center space-x-2 bg-vscode-active px-3 py-1 rounded text-xs border border-vscode-border">
+                <span class="text-[11px] text-vscode-lightText">Auto-Compile</span>
+                <input type="checkbox" id="auto-compile-chk" class="w-3.5 h-3.5 rounded text-vscode-accent bg-vscode-bg border-vscode-border focus:ring-0">
+            </div>
+            <!-- Run Button -->
+            <button onclick="runProject()" class="flex items-center space-x-1.5 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs font-semibold shadow transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Run Preview</span>
+            </button>
+            <button onclick="downloadProject()" class="flex items-center space-x-1.5 bg-vscode-active hover:bg-vscode-border text-white px-3 py-1 rounded text-xs border border-vscode-border transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Export Workspace</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- Left Side Tab Navigators (VS Code Activity Bar) -->
+        <div class="w-12 bg-[#333333] border-r border-vscode-border flex flex-col items-center justify-between py-4 shrink-0 select-none">
+            <div class="flex flex-col space-y-4 w-full">
+                <!-- Explorer Tab -->
+                <button onclick="switchSidebarTab('explorer')" id="tab-btn-explorer" class="w-full flex justify-center py-2 text-vscode-accent border-l-2 border-vscode-accent transition-all duration-150" title="Explorer">
+                    <i data-lucide="files" class="w-5 h-5"></i>
+                </button>
+                <!-- AI Copilot Tab -->
+                <button onclick="switchSidebarTab('copilot')" id="tab-btn-copilot" class="w-full flex justify-center py-2 text-vscode-lightText hover:text-vscode-text border-l-2 border-transparent transition-all duration-150" title="Google Grounded Copilot">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </button>
+                <!-- Help / Info Tab -->
+                <button onclick="switchSidebarTab('info')" id="tab-btn-info" class="w-full flex justify-center py-2 text-vscode-lightText hover:text-vscode-text border-l-2 border-transparent transition-all duration-150" title="System Settings / Help">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="flex flex-col items-center space-y-4 w-full text-vscode-lightText relative">
+                <!-- Settings/Theme Switcher Icon inside bottom bar -->
+                <button onclick="toggleThemeDropdown(event)" class="hover:text-white transition" title="Themes Panel">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+                <!-- Absolute Floating Themes Context Dropdown -->
+                <div id="theme-dropdown" class="hidden absolute left-14 bottom-0 bg-[#252526] border border-vscode-border rounded shadow-2xl z-50 w-48 py-1.5 text-xs select-none">
+                    <div class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-vscode-lightText border-b border-vscode-border mb-1">Color Theme</div>
+                    <button onclick="setGlobalTheme('dark')" class="w-full text-left px-3 py-1.5 hover:bg-vscode-active flex items-center justify-between">
+                        <span>VS Code Default Dark</span>
+                        <span id="theme-check-dark" class="text-green-500 font-bold">✓</span>
+                    </button>
+                    <button onclick="setGlobalTheme('dracula')" class="w-full text-left px-3 py-1.5 hover:bg-vscode-active flex items-center justify-between">
+                        <span>Dracula Vampire</span>
+                        <span id="theme-check-dracula" class="text-green-500 font-bold hidden">✓</span>
+                    </button>
+                    <button onclick="setGlobalTheme('monokai')" class="w-full text-left px-3 py-1.5 hover:bg-vscode-active flex items-center justify-between">
+                        <span>Retro Monokai</span>
+                        <span id="theme-check-monokai" class="text-green-500 font-bold hidden">✓</span>
+                    </button>
+                    <button onclick="setGlobalTheme('light')" class="w-full text-left px-3 py-1.5 hover:bg-vscode-active flex items-center justify-between">
+                        <span>Github Clean Light</span>
+                        <span id="theme-check-light" class="text-green-500 font-bold hidden">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+<!-- Collapsible Sidebar Panel -->
+        <div id="sidebar-panel" class="w-72 bg-vscode-sidebar border-r border-vscode-border flex flex-col shrink-0 transition-all duration-300 relative z-10">
+            
+            <!-- Sidebar Explorer -->
+            <div id="sidebar-explorer" class="flex flex-col h-full">
+                <div class="p-3 border-b border-vscode-border flex justify-between items-center select-none">
+                    <span class="text-xs uppercase font-bold tracking-wider text-vscode-lightText">Workspace Explorer</span>
+                    <div class="flex items-center space-x-1.5">
+                        <!-- Import Button -->
+                        <button onclick="triggerFileImport()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white transition" title="Import Local Files">
+                            <i data-lucide="file-up" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="showNewFileModal()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white transition" title="New File">
+                            <i data-lucide="file-plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hidden Input for file imports -->
+                <input type="file" id="local-file-importer" multiple accept=".html,.css,.js,.json" class="hidden" onchange="handleFileImport(event)">
+
+                <!-- File List -->
+                <div id="file-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+                    <!-- Dynamic rendering -->
+                </div>
+                
+                <!-- Import Tip banner -->
+                <div class="p-3 bg-vscode-active/30 border-t border-vscode-border text-[11px] text-vscode-lightText">
+                    <p class="flex items-center space-x-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-vscode-accent"></i>
+                        <span>Import HTML/CSS/JS files directly from your hard drive!</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sidebar Copilot -->
+            <div id="sidebar-copilot" class="hidden flex flex-col h-full">
+                <div class="p-3 border-b border-vscode-border flex justify-between items-center select-none">
+                    <div class="flex items-center space-x-1.5">
+                        <i data-lucide="globe" class="w-4 h-4 text-vscode-accent"></i>
+                        <span class="text-xs uppercase font-bold tracking-wider text-white">Google Gemini Copilot</span>
+                    </div>
+                    <span class="text-[10px] bg-vscode-accent/20 text-vscode-accent px-1.5 py-0.5 rounded font-mono">Live Search</span>
+                </div>
+                
+                <!-- Chat Window -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-3 text-sm">
+                    <div class="bg-vscode-active/40 p-2.5 rounded border border-vscode-border">
+                        <p class="text-xs font-semibold text-vscode-accent mb-1">Reinblack Engine Ready</p>
+                        <p class="text-xs text-vscode-lightText font-medium">I am fully integrated with Gemini & real-time Google Search. Ask me to construct pages, resolve issues, or search for resources!</p>
+                    </div>
+                </div>
+
+                <!-- Input Zone -->
+                <div class="p-2 border-t border-vscode-border bg-vscode-sidebar">
+                    <textarea id="ai-input" rows="2" placeholder="Ask Google Grounded Gemini..." class="w-full bg-[#1e1e1e] border border-vscode-border rounded p-2 text-xs text-white focus:outline-none focus:border-vscode-accent resize-none"></textarea>
+                    <div class="flex justify-between items-center mt-1">
+                        <button onclick="clearChat()" class="text-[11px] text-vscode-lightText hover:text-white transition">Clear Chat</button>
+                        <button onclick="askCopilot()" id="btn-send-ai" class="flex items-center space-x-1 bg-vscode-accent hover:bg-vscode-accentHover text-white px-2.5 py-1 rounded text-xs transition">
+                            <i data-lucide="send" class="w-3 h-3"></i>
+                            <span>Ask AI</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div id="sidebar-info" class="hidden flex flex-col h-full p-4 space-y-4 overflow-y-auto">
+                <h3 class="font-bold text-white text-sm">Workspace Information</h3>
+                <div class="space-y-2 text-xs text-vscode-lightText">
+                    <p><strong class="text-vscode-text">Autocompletion Predictions:</strong> Type letters inside the editor (like <code class="text-yellow-400">div</code>, <code class="text-yellow-400">col</code>, <code class="text-yellow-400">func</code>) to see real-time predictive items. Use <kbd>Tab</kbd> or <kbd>Enter</kbd> to complete them.</p>
+                    <p><strong class="text-vscode-text">Auto-Correct Pairs:</strong> Typing brackets or quotations automatically inserts matching closers (`{}`, `[]`, `()`, `""`, `''`).</p>
+                    <p><strong class="text-vscode-text">Interactive Live Console:</strong> Open the bottom tab "Console" after running a preview frame. Any Javascript logs or errors will display immediately!</p>
+                </div>
+                <div class="pt-4 border-t border-vscode-border">
+                    <h4 class="font-semibold text-white text-xs mb-2">Shortcuts</h4>
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <span class="text-vscode-lightText">Run Project</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Ctrl + Enter</kbd>
+                        <span class="text-vscode-lightText">Find Text</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Ctrl + F</kbd>
+                        <span class="text-vscode-lightText">Check Bugs</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Ctrl + Shift + B</kbd>
+                        <span class="text-vscode-lightText">New File</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Alt + N</kbd>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hide Sidebar Tab Handle -->
+            <button onclick="toggleSidebar()" class="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 bg-vscode-border border border-vscode-active text-vscode-lightText hover:text-white w-4 h-8 rounded-full flex items-center justify-center cursor-pointer z-20 shadow-lg">
+                <i data-lucide="chevron-left" id="toggle-sidebar-icon" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+
+        <!-- Main Workspace Editor / Preview Panes -->
+        <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+            
+            <!-- Code Editor Side (Split into top-Editor, bottom-Console) -->
+            <div class="flex-1 flex flex-col min-w-0 border-r border-vscode-border relative">
+                <!-- Editor Tab Bar (Current Opened File) -->
+                <div class="h-9 bg-[#2d2d2d] flex items-center justify-between border-b border-vscode-border px-2 select-none">
+                    <div class="flex items-center space-x-1 overflow-x-auto" id="editor-tabs">
+                        <!-- Dynamic file tabs render here -->
+                    </div>
+                    <!-- Find & Layout Controls -->
+                    <div class="flex items-center space-x-1">
+                        <button onclick="toggleFindWidget()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white" title="Find and Replace (Ctrl+F)">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="togglePreviewMode()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white" title="Toggle Split View / Fullscreen Editor">
+                            <i data-lucide="layout" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+<!-- Collapsible Sidebar Panel -->
+        <div id="sidebar-panel" class="w-72 bg-vscode-sidebar border-r border-vscode-border flex flex-col shrink-0 transition-all duration-300 relative z-10">
+            
+            <!-- Sidebar Explorer -->
+            <div id="sidebar-explorer" class="flex flex-col h-full">
+                <div class="p-3 border-b border-vscode-border flex justify-between items-center select-none">
+                    <span class="text-xs uppercase font-bold tracking-wider text-vscode-lightText">Workspace Explorer</span>
+                    <div class="flex items-center space-x-1.5">
+                        <!-- Import Button -->
+                        <button onclick="triggerFileImport()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white transition" title="Import Local Files">
+                            <i data-lucide="file-up" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="showNewFileModal()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white transition" title="New File">
+                            <i data-lucide="file-plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hidden Input for file imports -->
+                <input type="file" id="local-file-importer" multiple accept=".html,.css,.js,.json" class="hidden" onchange="handleFileImport(event)">
+
+                <!-- File List -->
+                <div id="file-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+                    <!-- Dynamic rendering -->
+                </div>
+                
+                <!-- Import Tip banner -->
+                <div class="p-3 bg-vscode-active/30 border-t border-vscode-border text-[11px] text-vscode-lightText">
+                    <p class="flex items-center space-x-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-vscode-accent"></i>
+                        <span>Import HTML/CSS/JS files directly from your hard drive!</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sidebar Copilot -->
+            <div id="sidebar-copilot" class="hidden flex flex-col h-full">
+                <div class="p-3 border-b border-vscode-border flex justify-between items-center select-none">
+                    <div class="flex items-center space-x-1.5">
+                        <i data-lucide="globe" class="w-4 h-4 text-vscode-accent"></i>
+                        <span class="text-xs uppercase font-bold tracking-wider text-white">Google Gemini Copilot</span>
+                    </div>
+                    <span class="text-[10px] bg-vscode-accent/20 text-vscode-accent px-1.5 py-0.5 rounded font-mono">Live Search</span>
+                </div>
+                
+                <!-- Chat Window -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-3 text-sm">
+                    <div class="bg-vscode-active/40 p-2.5 rounded border border-vscode-border">
+                        <p class="text-xs font-semibold text-vscode-accent mb-1">Reinblack Engine Ready</p>
+                        <p class="text-xs text-vscode-lightText font-medium">I am fully integrated with Gemini & real-time Google Search. Ask me to construct pages, resolve issues, or search for resources!</p>
+                    </div>
+                </div>
+
+                <!-- Input Zone -->
+                <div class="p-2 border-t border-vscode-border bg-vscode-sidebar">
+                    <textarea id="ai-input" rows="2" placeholder="Ask Google Grounded Gemini..." class="w-full bg-[#1e1e1e] border border-vscode-border rounded p-2 text-xs text-white focus:outline-none focus:border-vscode-accent resize-none"></textarea>
+                    <div class="flex justify-between items-center mt-1">
+                        <button onclick="clearChat()" class="text-[11px] text-vscode-lightText hover:text-white transition">Clear Chat</button>
+                        <button onclick="askCopilot()" id="btn-send-ai" class="flex items-center space-x-1 bg-vscode-accent hover:bg-vscode-accentHover text-white px-2.5 py-1 rounded text-xs transition">
+                            <i data-lucide="send" class="w-3 h-3"></i>
+                            <span>Ask AI</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div id="sidebar-info" class="hidden flex flex-col h-full p-4 space-y-4 overflow-y-auto">
+                <h3 class="font-bold text-white text-sm">Workspace Information</h3>
+                <div class="space-y-2 text-xs text-vscode-lightText">
+                    <p><strong class="text-vscode-text">Autocompletion Predictions:</strong> Type letters inside the editor (like <code class="text-yellow-400">div</code>, <code class="text-yellow-400">col</code>, <code class="text-yellow-400">func</code>) to see real-time predictive items. Use <kbd>Tab</kbd> or <kbd>Enter</kbd> to complete them.</p>
+                    <p><strong class="text-vscode-text">Auto-Correct Pairs:</strong> Typing brackets or quotations automatically inserts matching closers (`{}`, `[]`, `()`, `""`, `''`).</p>
+                    <p><strong class="text-vscode-text">Interactive Live Console:</strong> Open the bottom tab "Console" after running a preview frame. Any Javascript logs or errors will display immediately!</p>
+                </div>
+                <div class="pt-4 border-t border-vscode-border">
+                    <h4 class="font-semibold text-white text-xs mb-2">Shortcuts</h4>
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <span class="text-vscode-lightText">Run Project</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Ctrl + Enter</kbd>
+                        <span class="text-vscode-lightText">Find Text</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Ctrl + F</kbd>
+                        <span class="text-vscode-lightText">Check Bugs</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Ctrl + Shift + B</kbd>
+                        <span class="text-vscode-lightText">New File</span>
+                        <kbd class="bg-[#111] px-1 rounded text-vscode-text text-center">Alt + N</kbd>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hide Sidebar Tab Handle -->
+            <button onclick="toggleSidebar()" class="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 bg-vscode-border border border-vscode-active text-vscode-lightText hover:text-white w-4 h-8 rounded-full flex items-center justify-center cursor-pointer z-20 shadow-lg">
+                <i data-lucide="chevron-left" id="toggle-sidebar-icon" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+
+        <!-- Main Workspace Editor / Preview Panes -->
+        <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+            
+            <!-- Code Editor Side (Split into top-Editor, bottom-Console) -->
+            <div class="flex-1 flex flex-col min-w-0 border-r border-vscode-border relative">
+                <!-- Editor Tab Bar (Current Opened File) -->
+                <div class="h-9 bg-[#2d2d2d] flex items-center justify-between border-b border-vscode-border px-2 select-none">
+                    <div class="flex items-center space-x-1 overflow-x-auto" id="editor-tabs">
+                        <!-- Dynamic file tabs render here -->
+                    </div>
+                    <!-- Find & Layout Controls -->
+                    <div class="flex items-center space-x-1">
+                        <button onclick="toggleFindWidget()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white" title="Find and Replace (Ctrl+F)">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="togglePreviewMode()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white" title="Toggle Split View / Fullscreen Editor">
+                            <i data-lucide="layout" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+!-- Floating Find & Replace Widget -->
+                <div id="find-widget" class="hidden absolute top-11 right-4 bg-vscode-sidebar border border-vscode-border rounded shadow-2xl z-40 p-3 w-72 text-xs space-y-2 animate-in fade-in duration-100">
+                    <div class="flex items-center justify-between text-[11px] font-bold uppercase text-vscode-lightText">
+                        <span>Find & Replace</span>
+                        <button onclick="toggleFindWidget()" class="text-red-400 font-bold hover:text-red-300">×</button>
+                    </div>
+                    <div class="space-y-1">
+                        <input type="text" id="find-input" placeholder="Search string..." class="w-full bg-vscode-bg border border-vscode-border rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-vscode-accent" oninput="runFindSearch()">
+                        <input type="text" id="replace-input" placeholder="Replace with..." class="w-full bg-vscode-bg border border-vscode-border rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-vscode-accent">
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-vscode-lightText">
+                        <span id="find-results-count">0 matches</span>
+                        <div class="flex space-x-1">
+                            <button onclick="findNextPrev('prev')" class="bg-vscode-active hover:bg-vscode-border px-1.5 py-0.5 rounded">Prev</button>
+                            <button onclick="findNextPrev('next')" class="bg-vscode-active hover:bg-vscode-border px-1.5 py-0.5 rounded">Next</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <button onclick="applyReplaceInstance()" class="w-full py-1 bg-vscode-active hover:bg-vscode-border text-white text-[11px] font-semibold rounded">Replace</button>
+                        <button onclick="applyReplaceAll()" class="w-full py-1 bg-vscode-accent hover:bg-vscode-accentHover text-white text-[11px] font-semibold rounded">Replace All</button>
+                    </div>
+                </div>
+
+                <!-- Floating Suggestions Dropdown (Autocomplete) -->
+                <div id="suggestions-dropdown" class="hidden absolute bg-[#252526] border border-vscode-border rounded shadow-2xl z-50 max-h-48 overflow-y-auto w-52 font-mono text-xs text-vscode-text select-none">
+                    <!-- Dynamic suggestions here -->
+                </div>
+
+                <!-- Main Editor Text Input Area -->
+                <div class="flex-1 flex overflow-hidden bg-vscode-bg relative text-sm">
+                    <!-- Line Numbers Display -->
+                    <div id="line-numbers" class="line-numbers text-vscode-lightText bg-[#1e1e1e] py-4 px-3 select-none border-r border-vscode-border/50 select-none min-w-[3rem]">
+                        1
+                    </div>
+                    <!-- Editor Input Panel -->
+                    <textarea id="code-editor" oninput="handleEditorInput(event)" onkeydown="handleEditorKeyDown(event)" onscroll="syncScroll()" class="code-input flex-1 bg-vscode-bg py-4 px-3 text-vscode-text border-none focus:ring-0 focus:outline-none font-mono" spellcheck="false" placeholder="Start coding here..."></textarea>
+                </div>
+
+                <!-- Upgraded VS Code Bottom Panel (Console, Problems, Terminal) -->
+                <div class="h-48 bg-[#1e1e1e] border-t border-vscode-border flex flex-col select-none relative" id="bottom-panel">
+                    <!-- Bottom Panel Tabs -->
+                    <div class="h-8 bg-[#2d2d2d] flex items-center justify-between px-3 border-b border-vscode-border text-xs">
+                        <div class="flex items-center space-x-4">
+                            <button onclick="switchBottomPanelTab('problems')" id="bottom-tab-btn-problems" class="text-white border-b-2 border-vscode-accent font-semibold py-1.5">Problems</button>
+                            <button onclick="switchBottomPanelTab('console')" id="bottom-tab-btn-console" class="text-vscode-lightText hover:text-white font-medium py-1.5 flex items-center space-x-1.5">
+                                <span>Output Console</span>
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            </button>
+                            <button onclick="switchBottomPanelTab('terminal')" id="bottom-tab-btn-terminal" class="text-vscode-lightText hover:text-white font-medium py-1.5">Terminal</button>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <button onclick="clearBottomPanelOutput()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white" title="Clear Panel Content">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="toggleBottomPanel()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white" title="Toggle Panel view">
+                                <i data-lucide="chevron-down" id="bottom-panel-chevron" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Tab Output Panels -->
+                    <div class="flex-1 overflow-y-auto font-mono text-xs p-3 bg-vscode-terminalBg">
+                        <!-- PROBLEMS TAB -->
+                        <div id="bottom-panel-problems" class="space-y-1">
+                            <!-- Problems from diagnostics -->
+                        </div>
+
+                        <!-- CONSOLE TAB -->
+                        <div id="bottom-panel-console" class="hidden space-y-1">
+                            <div class="text-vscode-lightText italic">[Live Website Console Log Interface Connected]</div>
+                        </div>
+
+                        <!-- TERMINAL TAB -->
+                        <div id="bottom-panel-terminal" class="hidden h-full flex flex-col justify-end text-green-400">
+                            <div id="terminal-history" class="overflow-y-auto flex-1 space-y-0.5 text-vscode-text">
+                                <div class="text-vscode-lightText">Reinblack Virtual Coding bash shell. Type 'help' for support.</div>
+                            </div>
+                            <div class="flex items-center space-x-1 border-t border-vscode-border/50 pt-1">
+                                <span class="text-vscode-accent shrink-0">reinblack-ide:~$</span>
+                                <input type="text" id="terminal-cmd-input" onkeydown="handleTerminalCommand(event)" class="bg-transparent text-white border-none focus:ring-0 outline-none flex-1 text-xs" placeholder="Type virtual terminal command...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Helper Suggestions Dock Bar (visible on small/medium screens for simple code insertion) -->
+                <div id="mobile-suggestions-bar" class="bg-vscode-sidebar border-t border-vscode-border h-10 px-2 flex items-center space-x-2 overflow-x-auto shrink-0 md:hidden select-none">
+                    <!-- Dynamic suggestions chips rendered here -->
+                </div>
+
+                <!-- Editor Custom Status Bar -->
+                <div class="h-6 bg-vscode-accent text-white px-3 flex items-center justify-between text-xs select-none">
+                    <div class="flex items-center space-x-3">
+                        <span class="font-semibold flex items-center space-x-1">
+                            <i data-lucide="cpu" class="w-3 h-3"></i>
+                            <span id="status-mode">Ready</span>
+                        </span>
+                        <span id="status-file" class="hidden sm:inline">No file open</span>
+                        <span id="editor-alert-icon" class="hidden text-red-300 flex items-center space-x-1 animate-pulse" onclick="switchSidebarTab('diagnostics')">
+                            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                            <span id="editor-alert-count">0 issues</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span id="status-lines">Ln 1, Col 1</span>
+                        <span>UTF-8</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Web Preview Side Pane -->
+            <div id="preview-pane" class="flex-1 flex flex-col min-w-0 bg-white">
+                <!-- Preview Address Bar -->
+                <div class="h-9 bg-[#2d2d2d] flex items-center justify-between px-3 border-b border-vscode-border select-none shrink-0">
+                    <div class="flex items-center space-x-2 flex-1 max-w-md">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                        <div class="bg-vscode-bg/60 text-vscode-lightText px-2 py-0.5 rounded text-xs border border-vscode-border flex items-center space-x-1 flex-1 overflow-hidden truncate">
+                            <i data-lucide="globe" class="w-3 h-3 text-vscode-accent shrink-0"></i>
+                            <span class="truncate" id="address-bar-url">http://reinblacks-engine.local/index.html</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="refreshPreview()" class="p-1 hover:bg-vscode-active rounded text-vscode-lightText hover:text-white transition" title="Refresh Live Iframe">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Run Preview Frame Container -->
+                <div class="flex-1 bg-white relative">
+                    <iframe id="live-preview" class="w-full h-full border-none bg-white"></iframe>
+                    <!-- Overlay loading/run state screen -->
+                    <div id="preview-placeholder" class="absolute inset-0 bg-[#252526] flex flex-col items-center justify-center text-center p-6 select-none z-10 transition-opacity duration-300">
+                        <div class="w-16 h-16 rounded-full bg-vscode-bg flex items-center justify-center text-vscode-accent mb-4 shadow-lg border border-vscode-border">
+                            <i data-lucide="play" class="w-8 h-8 animate-pulse text-green-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-lg mb-1">Reinblack's Live Compiler</h4>
+                        <p class="text-xs text-vscode-lightText max-w-xs mb-4">Run HTML/JS web applications. Press 'Run Preview' above or Ctrl+Enter to view rendering output.</p>
+                        <button onclick="runProject()" class="bg-green-600 hover:bg-green-700 text-white font-semibold text-xs py-2 px-4 rounded shadow-md transition">
+                            Run Initial App Frame
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+   <!-- Active Mobile Tab Bar Navigation (Shows only on small screens) -->
+    <div class="h-14 bg-vscode-sidebar border-t border-vscode-border grid grid-cols-5 md:hidden select-none shrink-0 text-xs">
+        <button onclick="mobileNav('explorer')" id="mobile-btn-explorer" class="flex flex-col items-center justify-center text-vscode-accent">
+            <i data-lucide="folder" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">Files</span>
+        </button>
+        <button onclick="mobileNav('editor')" id="mobile-btn-editor" class="flex flex-col items-center justify-center text-vscode-lightText">
+            <i data-lucide="code" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">Editor</span>
+        </button>
+        <button onclick="mobileNav('diagnostics')" id="mobile-btn-diagnostics" class="flex flex-col items-center justify-center text-vscode-lightText relative">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">Bugs</span>
+        </button>
+        <button onclick="mobileNav('preview')" id="mobile-btn-preview" class="flex flex-col items-center justify-center text-vscode-lightText">
+            <i data-lucide="play-circle" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">Preview</span>
+        </button>
+        <button onclick="mobileNav('copilot')" id="mobile-btn-copilot" class="flex flex-col items-center justify-center text-vscode-lightText">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-1 font-medium">AI Agent</span>
+        </button>
+    </div>
+
+    <!-- New File Dialog Popup Box -->
+    <div id="new-file-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 select-none">
+        <div class="bg-vscode-sidebar border border-vscode-border rounded-lg shadow-xl max-w-sm w-full p-4">
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center space-x-1.5">
+                <i data-lucide="file-plus" class="w-4 h-4 text-vscode-accent"></i>
+                <span>Create New File</span>
+            </h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-vscode-lightText mb-1">File Name</label>
+                    <input type="text" id="modal-file-name" placeholder="e.g. index.html, style.css, script.js" class="w-full bg-vscode-bg border border-vscode-border rounded p-2 text-xs text-white focus:outline-none focus:border-vscode-accent font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs text-vscode-lightText mb-1">File Template Type</label>
+                    <select id="modal-file-type" class="w-full bg-vscode-bg border border-vscode-border rounded p-2 text-xs text-white focus:outline-none focus:border-vscode-accent">
+                        <option value="html">HTML5 Document</option>
+                        <option value="css">CSS Stylesheet</option>
+                        <option value="js">JavaScript Module</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 mt-4">
+                <button onclick="closeNewFileModal()" class="px-3 py-1.5 bg-vscode-active hover:bg-vscode-border rounded text-xs text-white transition">Cancel</button>
+                <button onclick="createNewFileSubmit()" class="px-3 py-1.5 bg-vscode-accent hover:bg-vscode-accentHover rounded text-xs text-white font-semibold transition">Create File</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Engine -->
+    <script>
+        // API Setup (Empty string per instruction; the environment injects this key)
+        const apiKey = "";
+
+        // Default Virtual Workspace Setup
+        const defaultFiles = [
+            {
+                id: 'index-html',
+                name: 'index.html',
+                type: 'html',
+                content: `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reinblack Sample Website</title>
+    <!-- Link to our virtual style.css stylesheet in the explorer -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 text-slate-100 flex flex-col items-center justify-center min-h-screen p-6">
+
+    <div class="max-w-xl w-full text-center space-y-6">
+        <div class="relative inline-block">
+            <div class="absolute -inset-1 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 blur opacity-75 animate-pulse"></div>
+            <div class="relative bg-black/60 px-6 py-2 rounded-full border border-indigo-500/30 text-xs tracking-widest uppercase font-mono text-cyan-400 shadow-xl">
+                Code Created Live
+            </div>
+        </div>
+
+        <h1 class="text-4xl md:text-5xl font-black bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
+            Super Coding Compiler
+        </h1>
+
+        <p class="text-slate-400 text-sm max-w-md mx-auto leading-relaxed">
+            Welcome to your customized, responsive workspace environment. Run preview execution or ask your AI copilot to generate elements!
+        </p>
+
+        <!-- Dynamic element linked to our virtual script.js -->
+        <div class="p-6 bg-black/40 backdrop-blur rounded-2xl border border-indigo-500/20 shadow-2xl space-y-4">
+            <p id="dynamic-time" class="font-mono text-xs text-slate-500">Checking system clock...</p>
+            <button id="interactive-btn" class="bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 hover:scale-[1.03] transition-all duration-200 font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 text-sm">
+                Fire Event Action
+            </button>
+        </div>
+    </div>
+
+    <!-- Link to our virtual script.js script in the explorer -->
+    <script src="script.js"><\/script>
+</body>
+</html>`
+            },
+            {
+                id: 'style-css',
+                name: 'style.css',
+                type: 'css',
+                content: `/* Custom Tailwind Injection Backup & Animations */
+@import url('https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css');
+
+body {
+    transition: background-color 0.5s ease;
+}
+
+@keyframes wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+.animate-wiggle {
+    animation: wiggle 1s ease-in-out infinite;
+}`
+            },
+            {
+                id: 'script-js',
+                name: 'script.js',
+                type: 'js',
+                content: `// Interactive Javascript
+console.log("Reinblack's javascript engine loaded successfully!");
+
+document.getElementById('interactive-btn').addEventListener('click', () => {
+    console.log("Interactive button triggered by user.");
+    
+    // Generate simple notification within user interface
+    const div = document.createElement('div');
+    div.className = 'fixed bottom-4 right-4 bg-emerald-500 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow-2xl animate-bounce text-sm';
+    div.textContent = 'Event Action Handled Successfully!';
+    document.body.appendChild(div);
+    
+    setTimeout(() => div.remove(), 2500);
+});
+
+// Update current clock format inside HTML frame
+function updateClock() {
+    const el = document.getElementById('dynamic-time');
+    if (el) {
+        el.textContent = 'Compiled Sandbox Frame Time: ' + new Date().toLocaleTimeString();
+    }
+}
+setInterval(updateClock, 1000);
+updateClock();`
+            }
+        ];
+
+        // Code Prediction Dictionary (IntelliSense terms)
+        const predictionDictionary = {
+            html: [
+                'div', 'span', 'p', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
+                'section', 'article', 'aside', 'header', 'footer', 'nav', 
+                'button', 'input', 'textarea', 'label', 'form', 'select', 'option',
+                'img', 'ul', 'ol', 'li', 'script', 'link', 'style', 'head', 'body', 'html',
+                'class=""', 'id=""', 'href=""', 'src=""', 'style=""', 'placeholder=""',
+                'flex', 'grid', 'hidden', 'text-white', 'bg-black', 'rounded-xl', 'shadow-lg'
+            ],
+            css: [
+                'background-color:', 'color:', 'margin:', 'padding:', 'display: flex;', 
+                'display: grid;', 'position: absolute;', 'position: relative;', 'top:', 'left:', 
+                'width:', 'height:', 'border-radius:', 'font-size:', 'font-family:', 'font-weight:', 
+                'box-shadow:', 'transition:', 'animation:', 'border:', 'overflow:', 'justify-content:', 
+                'align-items:', 'grid-template-columns:', 'text-align:', 'cursor: pointer;'
+            ],
+            js: [
+                'const', 'let', 'var', 'function', 'class', 'import', 'export', 'default',
+                'document.getElementById()', 'document.querySelector()', 'document.querySelectorAll()',
+                'addEventListener()', 'console.log()', 'console.error()', 'setTimeout()', 'setInterval()',
+                'fetch()', 'then()', 'catch()', 'async', 'await', 'return', 'if', 'else', 'for', 'forEach()',
+                'map()', 'filter()', 'reduce()', 'window', 'document', 'body', 'innerHTML', 'textContent',
+                'style', 'classList.add()', 'classList.remove()', 'createElement()'
+            ]
+        };
+
+        // System State
+        let workspace = {
+            files: [],
+            activeFileId: 'index-html'
+        };
+
+        // UI View State
+        let sidebarOpen = true;
+        let activeSidebarTab = 'explorer'; // explorer, copilot, info
+        let activeBottomPanelTab = 'problems'; // problems, console, terminal
+        let isPreviewFullscreen = false;
+        let bottomPanelExpanded = true;
+        let activeTheme = 'dark';
+
+        // Auto-complete selections
+        let selectedSuggestionIndex = 0;
+        let currentSuggestions = [];
+
+        // Find and replace matches Tracker
+        let findMatches = [];
+        let currentFindIndex = -1;
+
+        // Diagnostics / Linting State
+        let activeFileProblems = [];
+
+        // Hook Preview Console Logs
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'PREVIEW_CONSOLE_LOG') {
+                appendConsoleLog(event.data.logType, event.data.text);
+            }
+        });
+
+          // Load State from Session/Local Memory or Default
+        function initWorkspace() {
+            const saved = localStorage.getItem('reinblack_vs_workspace_v3');
+            if (saved) {
+                try {
+                    workspace = JSON.parse(saved);
+                } catch(e) {
+                    workspace.files = [...defaultFiles];
+                }
+            } else {
+                workspace.files = [...defaultFiles];
+            }
+            
+            const savedTheme = localStorage.getItem('reinblack_vs_theme') || 'dark';
+            setGlobalTheme(savedTheme);
+
+            renderFilesList();
+            setActiveFile(workspace.activeFileId || 'index-html');
+            lucide.createIcons();
+            
+            // Run background bug checking on load
+            setTimeout(() => runDiagnosticsCheck(false), 500);
+        }
+
+        function saveWorkspace() {
+            localStorage.setItem('reinblack_vs_workspace_v3', JSON.stringify(workspace));
+        }
+
+        // Switch color theme style tags
+        function setGlobalTheme(theme) {
+            activeTheme = theme;
+            document.body.className = "bg-vscode-bg text-vscode-text flex flex-col h-screen overflow-hidden font-sans transition-colors duration-200";
+            if (theme === 'dracula') {
+                document.body.classList.add('theme-dracula');
+            } else if (theme === 'monokai') {
+                document.body.classList.add('theme-monokai');
+            } else if (theme === 'light') {
+                document.body.classList.add('theme-light');
+            }
+            
+            // Checkmark items switcher
+            ['dark', 'dracula', 'monokai', 'light'].forEach(t => {
+                document.getElementById(`theme-check-${t}`).classList.add('hidden');
+            });
+            document.getElementById(`theme-check-${theme}`).classList.remove('hidden');
+
+            localStorage.setItem('reinblack_vs_theme', theme);
+        }
+
+        function toggleThemeDropdown(e) {
+            e.stopPropagation();
+            const el = document.getElementById('theme-dropdown');
+            el.classList.toggle('hidden');
+        }
+
+        // Render Sidebar Workspace Explorer Files
+        function renderFilesList() {
+            const listContainer = document.getElementById('file-list');
+            listContainer.innerHTML = '';
+
+            workspace.files.forEach(file => {
+                const isActive = file.id === workspace.activeFileId;
+                const activeClasses = isActive ? 'bg-vscode-active text-white font-semibold' : 'hover:bg-vscode-active/40 text-vscode-text';
+                
+                let icon = 'file';
+                let iconColor = 'text-vscode-lightText';
+                if (file.type === 'html') { icon = 'code'; iconColor = 'text-orange-500'; }
+                else if (file.type === 'css') { icon = 'palette'; iconColor = 'text-blue-400'; }
+                else if (file.type === 'js') { icon = 'braces'; iconColor = 'text-yellow-500'; }
+
+                const item = document.createElement('div');
+                item.className = `group flex items-center justify-between px-2.5 py-1.5 rounded text-xs font-mono cursor-pointer transition ${activeClasses}`;
+                item.onclick = () => setActiveFile(file.id);
+
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2 truncate">
+                        <i data-lucide="${icon}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                        <span class="truncate">${file.name}</span>
+                    </div>
+                    <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="event.stopPropagation(); renameFilePrompt('${file.id}')" class="p-0.5 hover:bg-vscode-sidebar rounded text-vscode-lightText hover:text-white" title="Rename File">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                        </button>
+                        ${workspace.files.length > 1 ? `
+                            <button onclick="event.stopPropagation(); deleteFile('${file.id}')" class="p-0.5 hover:bg-vscode-sidebar rounded text-vscode-lightText hover:text-red-400" title="Delete File">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        // Switch Active File
+        function setActiveFile(id) {
+            const file = workspace.files.find(f => f.id === id);
+            if (!file) return;
+
+            const currentActive = workspace.files.find(f => f.id === workspace.activeFileId);
+            if (currentActive) {
+                currentActive.content = document.getElementById('code-editor').value;
+            }
+
+            workspace.activeFileId = id;
+            document.getElementById('code-editor').value = file.content;
+            document.getElementById('status-file').innerText = file.name;
+            document.getElementById('status-mode').innerText = file.type.toUpperCase() + ' Mode';
+            document.getElementById('address-bar-url').innerText = `http://reinblacks-engine.local/${file.name}`;
+
+            updateLineNumbers();
+            renderTabs();
+            renderFilesList();
+            saveWorkspace();
+            closeSuggestions();
+
+            // Auto check diagnostics on tab selection
+            runDiagnosticsCheck(false);
+        }
+
+        // Render Editor Top Horizontal File Tabs
+        function renderTabs() {
+            const container = document.getElementById('editor-tabs');
+            container.innerHTML = '';
+
+            workspace.files.forEach(file => {
+                const isActive = file.id === workspace.activeFileId;
+                const tab = document.createElement('div');
+                tab.className = `flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono cursor-pointer border-r border-vscode-border transition ${
+                    isActive ? 'bg-[#1e1e1e] text-white border-t-2 border-vscode-accent' : 'bg-[#2d2d2d] hover:bg-[#252526] text-vscode-lightText'
+                }`;
+                tab.onclick = () => setActiveFile(file.id);
+
+                let icon = 'file';
+                if (file.type === 'html') icon = 'code';
+                else if (file.type === 'css') icon = 'palette';
+                else if (file.type === 'js') icon = 'braces';
+
+                tab.innerHTML = `
+                    <i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>${file.name}</span>
+                    <button onclick="event.stopPropagation(); deleteFile('${file.id}')" class="hover:bg-vscode-active p-0.5 rounded text-[10px]">×</button>
+                `;
+                container.appendChild(tab);
+            });
+            lucide.createIcons();
+        }
+
+        // Sync and Generate Line Numbers inside Code Editor Panel
+        function updateLineNumbers() {
+            const editor = document.getElementById('code-editor');
+            const lines = editor.value.split('\n').length;
+            const lineNumContainer = document.getElementById('line-numbers');
+            
+            let html = '';
+            for (let i = 1; i <= lines; i++) {
+                html += `<div>${i}</div>`;
+            }
+            lineNumContainer.innerHTML = html;
+        }
+
+        function handleEditorInput(event) {
+            const editor = document.getElementById('code-editor');
+            const current = workspace.files.find(f => f.id === workspace.activeFileId);
+            if (current) {
+                current.content = editor.value;
+            }
+            updateLineNumbers();
+            updateCursorPosition();
+            saveWorkspace();
+
+            // Check if Auto-Compile/Preview checkbox is checked
+            if (document.getElementById('auto-compile-chk').checked) {
+                runProject();
+            }
+
+            // Suggestions
+            if (event.inputType !== "deleteContentBackward") {
+                triggerSuggestionsEngine();
+            } else {
+                closeSuggestions();
+            }
+        }
+
+        // Cursor, Auto-Close Brackets, and Keys interception handler
+        function handleEditorKeyDown(event) {
+            const editor = document.getElementById('code-editor');
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const text = editor.value;
+
+            // Handle Key Navigation when Suggestions window is visible
+            const sugBox = document.getElementById('suggestions-dropdown');
+            if (!sugBox.classList.contains('hidden') && currentSuggestions.length > 0) {
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    selectedSuggestionIndex = (selectedSuggestionIndex + 1) % currentSuggestions.length;
+                    highlightSelectedSuggestion();
+                    return;
+                }
+                if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    selectedSuggestionIndex = (selectedSuggestionIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+                    highlightSelectedSuggestion();
+                    return;
+                }
+                if (event.key === 'Enter' || event.key === 'Tab') {
+                    event.preventDefault();
+                    applySuggestion(currentSuggestions[selectedSuggestionIndex]);
+                    return;
+                }
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeSuggestions();
+                    return;
+                }
+            }
+
+            // Keyboard Shortcuts
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                runProject();
+                return;
+            }
+            if ((event.ctrlKey || event.metaKey) && event.key === 'f') {
+                event.preventDefault();
+                toggleFindWidget();
+                return;
+            }
+            if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'b') {
+                event.preventDefault();
+                runDiagnosticsCheck();
+                return;
+            }
+
+            // Tab handling
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                editor.value = text.substring(0, start) + "    " + text.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + 4;
+                handleEditorInput({ inputType: "insertText" });
+                return;
+            }
+
+            // Auto-closing brackets / characters
+            const bracePairs = {
+                '(': ')',
+                '{': '}',
+                '[': ']',
+                '"': '"',
+                "'": "'",
+                '<': '>'
+            };
+
+          };
+
+            if (bracePairs[event.key] !== undefined) {
+                event.preventDefault();
+                const closer = bracePairs[event.key];
+                
+                // If there's highighted selection, wrap it
+                if (start !== end) {
+                    const selectedText = text.substring(start, end);
+                    editor.value = text.substring(0, start) + event.key + selectedText + closer + text.substring(end);
+                    editor.selectionStart = start + 1;
+                    editor.selectionEnd = end + 1;
+                } else {
+                    editor.value = text.substring(0, start) + event.key + closer + text.substring(end);
+                    editor.selectionStart = editor.selectionEnd = start + 1;
+                }
+                handleEditorInput({ inputType: "insertText" });
+                return;
+            }
+
+            // Close matching bracket if typing directly into it
+            const matchingClosers = [')', '}', ']', '"', "'", '>'];
+            if (matchingClosers.includes(event.key) && text[start] === event.key) {
+                event.preventDefault();
+                editor.selectionStart = editor.selectionEnd = start + 1;
+                return;
+            }
+        }
+
+        // Suggestions / Predictions Engine logic
+        function triggerSuggestionsEngine() {
+            const editor = document.getElementById('code-editor');
+            const pos = editor.selectionStart;
+            const text = editor.value;
+
+            const lastLines = text.substring(0, pos).split('\n');
+            const activeLine = lastLines[lastLines.length - 1];
+
+            const wordMatch = activeLine.match(/([a-zA-Z0-9_\-:"'<>\/]+)$/);
+            if (!wordMatch) {
+                closeSuggestions();
+                return;
+            }
+
+            const typingWord = wordMatch[1].toLowerCase();
+            if (typingWord.length < 1) {
+                closeSuggestions();
+                return;
+            }
+
+            const activeFile = workspace.files.find(f => f.id === workspace.activeFileId);
+            const fileType = activeFile ? activeFile.type : 'html';
+            const dict = predictionDictionary[fileType] || predictionDictionary['html'];
+
+            currentSuggestions = dict.filter(word => word.toLowerCase().startsWith(typingWord) && word.toLowerCase() !== typingWord);
+
+            if (currentSuggestions.length === 0) {
+                closeSuggestions();
+                return;
+            }
+
+            selectedSuggestionIndex = 0;
+            renderSuggestionsDropdown(typingWord);
+        }
+
+        function renderSuggestionsDropdown(typingWord) {
+            const editor = document.getElementById('code-editor');
+            const dropdown = document.getElementById('suggestions-dropdown');
+            
+            dropdown.innerHTML = '';
+            currentSuggestions.forEach((sug, idx) => {
+                const item = document.createElement('div');
+                item.className = `px-3 py-1.5 cursor-pointer flex items-center justify-between text-xs hover:bg-vscode-active ${
+                    idx === selectedSuggestionIndex ? 'bg-vscode-accent text-white' : 'text-vscode-text'
+                }`;
+                item.onclick = (e) => {
+                    e.stopPropagation();
+                    applySuggestion(sug);
+                };
+
+                item.innerHTML = `
+                    <span>${sug}</span>
+                    <span class="text-[9px] opacity-60 uppercase tracking-widest font-sans">Suggest</span>
+                `;
+                dropdown.appendChild(item);
+            });
+
+            const cursorCoordinates = getCursorXY(editor);
+            dropdown.style.left = `${Math.min(cursorCoordinates.x + 40, editor.clientWidth - 150)}px`;
+            dropdown.style.top = `${Math.min(cursorCoordinates.y + 40, editor.clientHeight - 100)}px`;
+            dropdown.classList.remove('hidden');
+
+            renderMobileSuggestionsBar();
+        }
+
+        function highlightSelectedSuggestion() {
+            const dropdown = document.getElementById('suggestions-dropdown');
+            const children = dropdown.children;
+            for (let i = 0; i < children.length; i++) {
+                if (i === selectedSuggestionIndex) {
+                    children[i].className = 'px-3 py-1.5 cursor-pointer flex items-center justify-between text-xs bg-vscode-accent text-white';
+                    children[i].scrollIntoView({ block: 'nearest' });
+                } else {
+                    children[i].className = 'px-3 py-1.5 cursor-pointer flex items-center justify-between text-xs hover:bg-vscode-active text-vscode-text';
+                }
+            }
+        }
+
+        function applySuggestion(suggestion) {
+            const editor = document.getElementById('code-editor');
+            const pos = editor.selectionStart;
+            const text = editor.value;
+
+            const lastLines = text.substring(0, pos).split('\n');
+            const activeLine = lastLines[lastLines.length - 1];
+            const wordMatch = activeLine.match(/([a-zA-Z0-9_\-:"'<>\/]+)$/);
+
+            if (wordMatch) {
+                const typingWord = wordMatch[1];
+                const startReplace = pos - typingWord.length;
+                
+                editor.value = text.substring(0, startReplace) + suggestion + text.substring(pos);
+                editor.selectionStart = editor.selectionEnd = startReplace + suggestion.length;
+            }
+
+            handleEditorInput({ inputType: "insertText" });
+            closeSuggestions();
+            editor.focus();
+        }
+
+        function closeSuggestions() {
+            document.getElementById('suggestions-dropdown').classList.add('hidden');
+            document.getElementById('mobile-suggestions-bar').innerHTML = '<span class="text-xs text-vscode-lightText px-2">Ready</span>';
+            currentSuggestions = [];
+        }
+
+        function getCursorXY(textarea) {
+            const { offsetLeft, offsetTop, scrollTop, scrollLeft } = textarea;
+            const currentPos = textarea.selectionStart;
+            const text = textarea.value.substring(0, currentPos);
+            const lines = text.split('\n');
+            const currentLineNumber = lines.length;
+            const currentColumn = lines[lines.length - 1].length;
+
+            const charWidth = 8.4;
+            const charHeight = 20;
+
+            return {
+                x: offsetLeft + (currentColumn * charWidth) - scrollLeft,
+                y: offsetTop + (currentLineNumber * charHeight) - scrollTop
+            };
+        }
+
+        function renderMobileSuggestionsBar() {
+            const bar = document.getElementById('mobile-suggestions-bar');
+            bar.innerHTML = '';
+            
+            if (currentSuggestions.length === 0) {
+                bar.innerHTML = '<span class="text-xs text-vscode-lightText px-2">System engine ready</span>';
+                return;
+            }
+
+            currentSuggestions.slice(0, 6).forEach(sug => {
+                const chip = document.createElement('button');
+                chip.className = 'bg-vscode-active hover:bg-vscode-accent text-white px-3 py-1 rounded text-xs shrink-0 font-mono transition';
+                chip.textContent = sug;
+                chip.onclick = () => applySuggestion(sug);
+                bar.appendChild(chip);
+            });
+        }
+
+          function syncScroll() {
+            const editor = document.getElementById('code-editor');
+            const lineNumContainer = document.getElementById('line-numbers');
+            lineNumContainer.scrollTop = editor.scrollTop;
+        }
+
+        function updateCursorPosition() {
+            const editor = document.getElementById('code-editor');
+            const val = editor.value;
+            const selStart = editor.selectionStart;
+            
+            const lines = val.substring(0, selStart).split('\n');
+            const row = lines.length;
+            const col = lines[lines.length - 1].length + 1;
+            
+            document.getElementById('status-lines').innerText = `Ln ${row}, Col ${col}`;
+        }
+
+        document.getElementById('code-editor').addEventListener('keyup', updateCursorPosition);
+        document.getElementById('code-editor').addEventListener('click', updateCursorPosition);
+
+        // Sidebar Toggles
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar-panel');
+            const icon = document.getElementById('toggle-sidebar-icon');
+            sidebarOpen = !sidebarOpen;
+            
+            if (sidebarOpen) {
+                sidebar.style.width = '18rem';
+                icon.setAttribute('data-lucide', 'chevron-left');
+            } else {
+                sidebar.style.width = '0px';
+                icon.setAttribute('data-lucide', 'chevron-right');
+            }
+            lucide.createIcons();
+        }
+
+        function switchSidebarTab(tab) {
+            activeSidebarTab = tab;
+            
+            document.getElementById('sidebar-explorer').classList.add('hidden');
+            document.getElementById('sidebar-copilot').classList.add('hidden');
+            document.getElementById('sidebar-info').classList.add('hidden');
+            
+            document.getElementById(`sidebar-${tab}`).classList.remove('hidden');
+
+            const tabs = ['explorer', 'copilot', 'info'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'w-full flex justify-center py-2 text-vscode-accent border-l-2 border-vscode-accent transition-all duration-150';
+                } else {
+                    btn.className = 'w-full flex justify-center py-2 text-vscode-lightText hover:text-vscode-text border-l-2 border-transparent transition-all duration-150';
+                }
+            });
+
+            if (!sidebarOpen) {
+                toggleSidebar();
+            }
+        }
+
+        // Bottom Panel Logic (problems, console, terminal)
+        function switchBottomPanelTab(tab) {
+            activeBottomPanelTab = tab;
+            
+            document.getElementById('bottom-panel-problems').classList.add('hidden');
+            document.getElementById('bottom-panel-console').classList.add('hidden');
+            document.getElementById('bottom-panel-terminal').classList.add('hidden');
+            
+            document.getElementById(`bottom-panel-${tab}`).classList.remove('hidden');
+
+            const tabs = ['problems', 'console', 'terminal'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`bottom-tab-btn-${t}`);
+                if (t === tab) {
+                    btn.className = 'text-white border-b-2 border-vscode-accent font-semibold py-1.5';
+                } else {
+                    btn.className = 'text-vscode-lightText hover:text-white font-medium py-1.5';
+                }
+            });
+
+            if (!bottomPanelExpanded) {
+                toggleBottomPanel();
+            }
+        }
+
+        function toggleBottomPanel() {
+            const panel = document.getElementById('bottom-panel');
+            const chev = document.getElementById('bottom-panel-chevron');
+            bottomPanelExpanded = !bottomPanelExpanded;
+
+            if (bottomPanelExpanded) {
+                panel.style.height = '12rem';
+                chev.setAttribute('data-lucide', 'chevron-down');
+            } else {
+                panel.style.height = '2rem';
+                chev.setAttribute('data-lucide', 'chevron-up');
+            }
+            lucide.createIcons();
+        }
+
+        function clearBottomPanelOutput() {
+            if (activeBottomPanelTab === 'console') {
+                document.getElementById('bottom-panel-console').innerHTML = '<div class="text-vscode-lightText italic">[Live Website Console Log Interface Connected]</div>';
+            } else if (activeBottomPanelTab === 'problems') {
+                activeFileProblems = [];
+                renderDiagnosticsUI();
+            } else if (activeBottomPanelTab === 'terminal') {
+                document.getElementById('terminal-history').innerHTML = '<div class="text-vscode-lightText">Terminal cleared.</div>';
+            }
+        }
+
+        // Live Console log appender
+        function appendConsoleLog(type, text) {
+            const consolePanel = document.getElementById('bottom-panel-console');
+            const logRow = document.createElement('div');
+            
+            let color = 'text-vscode-text';
+            let icon = 'chevron-right';
+            if (type === 'error') { color = 'text-red-400 font-semibold'; icon = 'x-circle'; }
+            else if (type === 'warn') { color = 'text-yellow-400'; icon = 'alert-triangle'; }
+            else if (type === 'info') { color = 'text-blue-400'; icon = 'info'; }
+
+            logRow.className = `flex items-start space-x-1.5 py-0.5 border-b border-vscode-border/20 ${color}`;
+            logRow.innerHTML = `
+                <span class="text-[10px] text-vscode-lightText mt-0.5 font-sans">${new Date().toLocaleTimeString()}</span>
+                <span class="font-bold">[${type.toUpperCase()}]</span>
+                <span class="flex-1 whitespace-pre-wrap">${escapeHTML(text)}</span>
+            `;
+            consolePanel.appendChild(logRow);
+            consolePanel.scrollTop = consolePanel.scrollHeight;
+        }
+
+        // Search Find & Replace Logic
+        function toggleFindWidget() {
+            const widget = document.getElementById('find-widget');
+            widget.classList.toggle('hidden');
+            if (!widget.classList.contains('hidden')) {
+                document.getElementById('find-input').focus();
+            }
+        }
+
+        function runFindSearch() {
+            const searchVal = document.getElementById('find-input').value;
+            const editor = document.getElementById('code-editor');
+            const text = editor.value;
+
+            if (!searchVal) {
+                findMatches = [];
+                currentFindIndex = -1;
+                document.getElementById('find-results-count').innerText = '0 matches';
+                return;
+            }
+
+            // Find all matching indices
+            findMatches = [];
+            let index = text.indexOf(searchVal);
+            while (index !== -1) {
+                findMatches.push(index);
+                index = text.indexOf(searchVal, index + 1);
+            }
+
+            document.getElementById('find-results-count').innerText = `${findMatches.length} matches`;
+            if (findMatches.length > 0) {
+                currentFindIndex = 0;
+                highlightFindMatch();
+            }
+        }
+
+        function highlightFindMatch() {
+            if (currentFindIndex === -1 || findMatches.length === 0) return;
+            const editor = document.getElementById('code-editor');
+            const searchVal = document.getElementById('find-input').value;
+            
+            const matchPos = findMatches[currentFindIndex];
+            editor.focus();
+            editor.setSelectionRange(matchPos, matchPos + searchVal.length);
+            
+            // Scroll to selection
+            const textToMatch = editor.value.substring(0, matchPos);
+            const numLines = textToMatch.split('\n').length;
+            const lineNumContainer = document.getElementById('line-numbers');
+            
+            editor.scrollTop = (numLines - 5) * 20;
+            lineNumContainer.scrollTop = editor.scrollTop;
+        }
+
+        function findNextPrev(dir) {
+            if (findMatches.length === 0) return;
+            if (dir === 'next') {
+                currentFindIndex = (currentFindIndex + 1) % findMatches.length;
+            } else {
+                currentFindIndex = (currentFindIndex - 1 + findMatches.length) % findMatches.length;
+            }
+            highlightFindMatch();
+        }
+
+        function applyReplaceInstance() {
+            if (currentFindIndex === -1 || findMatches.length === 0) return;
+            const editor = document.getElementById('code-editor');
+            const searchVal = document.getElementById('find-input').value;
+            const replaceVal = document.getElementById('replace-input').value;
+
+            const matchPos = findMatches[currentFindIndex];
+            const text = editor.value;
+
+            editor.value = text.substring(0, matchPos) + replaceVal + text.substring(matchPos + searchVal.length);
+            handleEditorInput({ inputType: "insertText" });
+            runFindSearch();
+        }
+
+        function applyReplaceAll() {
+            const editor = document.getElementById('code-editor');
+            const searchVal = document.getElementById('find-input').value;
+            const replaceVal = document.getElementById('replace-input').value;
+
+            if (!searchVal) return;
+            const text = editor.value;
+            const updatedText = text.replaceAll(searchVal, replaceVal);
+            
+            editor.value = updatedText;
+            handleEditorInput({ inputType: "insertText" });
+            runFindSearch();
+            alertBox("Replaced all matching occurrences in current active frame!");
+        }
+
+        // Beautiful Prettier-Style Formatting Engine
+        function formatDocument() {
+            const editor = document.getElementById('code-editor');
+            const code = editor.value;
+            const activeFile = workspace.files.find(f => f.id === workspace.activeFileId);
+            if (!activeFile) return;
+
+            let formatted = '';
+            
+            if (activeFile.type === 'html') {
+                formatted = formatHtmlString(code);
+            } else if (activeFile.type === 'css') {
+                formatted = formatCssString(code);
+            } else if (activeFile.type === 'js') {
+                formatted = formatJsString(code);
+            } else {
+                formatted = code;
+            }
+
+            editor.value = formatted;
+            handleEditorInput({ inputType: "insertText" });
+            alertBox(`Successfully completed code formatting alignment on ${activeFile.name}!`);
+        }
+
+        // Indentation Format Helpers
+        function formatHtmlString(html) {
+            let formatted = '';
+            let indent = 0;
+            // Standard cleanup before regex parsing
+            const cleanHtml = html.replace(/\s*([<>])\s*/g, '$1').replace(/\s+/g, ' ');
+            const tokens = cleanHtml.split(/(<\/?[a-zA-Z1-6]+(?:\s+[^>]*?)?>)/g);
+            
+            tokens.forEach(token => {
+                if (!token.trim()) return;
+                
+                if (token.startsWith('</')) {
+                    indent = Math.max(0, indent - 1);
+                }
+                
+                formatted += '    '.repeat(indent) + token.trim() + '\n';
+                
+                if (token.startsWith('<') && !token.startsWith('</') && !token.endsWith('/>') && !['img','br','hr','input','link','meta'].includes(token.match(/<([a-zA-Z1-6]+)/)?.[1]?.toLowerCase())) {
+                    indent++;
+                }
+            });
+            return formatted.trim();
+        }
+
+          function formatCssString(css) {
+            let formatted = '';
+            let indent = 0;
+            const lines = css.replace(/\s*([{}])\s*/g, '$1').split('\n');
+
+            css.split(/(?=[{}])|(?<=[{}])/g).forEach(token => {
+                const clean = token.trim();
+                if (!clean) return;
+
+                if (clean === '}') {
+                    indent = Math.max(0, indent - 1);
+                }
+
+                formatted += '    '.repeat(indent) + clean + '\n';
+
+                if (clean === '{') {
+                    indent++;
+                }
+            });
+            return formatted.trim().replaceAll(';', ';\n' + '    '.repeat(indent));
+        }
+
+        function formatJsString(js) {
+            let formatted = '';
+            let indent = 0;
+            // Clean code segments on braces and semi-colons
+            const lines = js.split('\n');
+            
+            lines.forEach(line => {
+                let cleanLine = line.trim();
+                if (cleanLine.startsWith('}')) {
+                    indent = Math.max(0, indent - 1);
+                }
+                
+                if (cleanLine) {
+                    formatted += '    '.repeat(indent) + cleanLine + '\n';
+                } else {
+                    formatted += '\n';
+                }
+                
+                if (cleanLine.endsWith('{') || cleanLine.endsWith('[')) {
+                    indent++;
+                }
+            });
+            return formatted.trim();
+        }
+
+        // File Importer trigger logic
+        function triggerFileImport() {
+            document.getElementById('local-file-importer').click();
+        }
+
+        function handleFileImport(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    const fileName = file.name;
+                    let fileType = 'html';
+                    
+                    if (fileName.endsWith('.css')) fileType = 'css';
+                    else if (fileName.endsWith('.js')) fileType = 'js';
+                    else if (fileName.endsWith('.json')) {
+                        try {
+                            const parsed = JSON.parse(content);
+                            if (parsed && parsed.files && Array.isArray(parsed.files)) {
+                                workspace = parsed;
+                                saveWorkspace();
+                                initWorkspace();
+                                alertBox("Imported workspace configurations!");
+                                return;
+                            }
+                        } catch(e) {}
+                        fileType = 'js';
+                    }
+
+                    const cleanId = fileName.replace('.', '-');
+                    const existingIndex = workspace.files.findIndex(f => f.name.toLowerCase() === fileName.toLowerCase());
+                    
+                    if (existingIndex !== -1) {
+                        workspace.files[existingIndex].content = content;
+                    } else {
+                        workspace.files.push({
+                            id: cleanId,
+                            name: fileName,
+                            type: fileType,
+                            content: content
+                        });
+                    }
+
+                    saveWorkspace();
+                    renderFilesList();
+                    renderTabs();
+                    setActiveFile(cleanId);
+                };
+                reader.readAsText(file);
+            });
+            event.target.value = '';
+        }
+
+        // Simulated Virtual Interactive Command Line Terminal Bash
+        function handleTerminalCommand(event) {
+            if (event.key !== 'Enter') return;
+            const inputEl = document.getElementById('terminal-cmd-input');
+            const commandLine = inputEl.value.trim();
+            inputEl.value = '';
+
+            if (!commandLine) return;
+
+            const historyContainer = document.getElementById('terminal-history');
+            const cmdRow = document.createElement('div');
+            cmdRow.className = 'text-vscode-accent font-semibold mt-1';
+            cmdRow.innerText = `reinblack-ide:~$ ${commandLine}`;
+            historyContainer.appendChild(cmdRow);
+
+            const outputRow = document.createElement('div');
+            outputRow.className = 'pl-2 text-vscode-text whitespace-pre';
+
+            const args = commandLine.split(' ');
+            const primaryCmd = args[0].toLowerCase();
+
+            switch (primaryCmd) {
+                case 'help':
+                    outputRow.innerText = `Reinblack Engine Available Command Protocols:
+  help               Show active listing of command parameters
+  ls                 Display virtual directory listings inside active session
+  cat [filename]     Output plain document streams of specified files
+  clear              Clear complete terminal command scroll lines
+  mkdir [filename]   Inject empty templates directly inside active folder state
+  theme [name]       Switch system workspace aesthetics (dark, light, dracula, monokai)
+  neofetch           Run customized system core hardware reporter info
+  date               Retrieve standard system clock timestamp values`;
+                    break;
+                case 'ls':
+                    let listResult = '';
+                    workspace.files.forEach(f => {
+                        listResult += `${f.name}   (${f.type.toUpperCase()} file - ${f.content.length} bytes)\n`;
+                    });
+                    outputRow.innerText = listResult;
+                    break;
+                case 'cat':
+                    if (!args[1]) {
+                        outputRow.innerText = 'Error: please specify a file target. Syntax: cat index.html';
+                    } else {
+                        const file = workspace.files.find(f => f.name.toLowerCase() === args[1].toLowerCase());
+                        if (file) {
+                            outputRow.innerText = file.content;
+                        } else {
+                            outputRow.innerText = `Error: could not trace file name '${args[1]}' in active list.`;
+                        }
+                    }
+                    break;
+                case 'clear':
+                    historyContainer.innerHTML = '';
+                    return;
+                case 'mkdir':
+                    if (!args[1]) {
+                        outputRow.innerText = 'Error: specify unique filename. Example: mkdir style.css';
+                    } else {
+                        // Create basic template
+                        const name = args[1];
+                        const ext = name.split('.').pop();
+                        const newFile = {
+                            id: name.replace('.', '-'),
+                            name: name,
+                            type: ['html', 'css', 'js'].includes(ext) ? ext : 'js',
+                            content: `/* Created via Reinblack Shell terminal */`
+                        };
+                        workspace.files.push(newFile);
+                        saveWorkspace();
+                        renderFilesList();
+                        renderTabs();
+                        outputRow.innerText = `Successfully constructed empty frame ${name} in active workspace state.`;
+                    }
+                    break;
+                case 'theme':
+                    if (!args[1]) {
+                        outputRow.innerText = 'Specify theme target. Options: dark, light, dracula, monokai';
+                    } else {
+                        const targetT = args[1].toLowerCase();
+                        if (['dark', 'light', 'dracula', 'monokai'].includes(targetT)) {
+                            setGlobalTheme(targetT);
+                            outputRow.innerText = `Switched global workspace rendering parameters to theme: ${targetT}`;
+                        } else {
+                            outputRow.innerText = `Theme '${targetT}' not found. Select from: dark, light, dracula, monokai.`;
+                        }
+                    }
+                    break;
+                case 'neofetch':
+                    outputRow.innerText = `
+  _ _ _ _ _ _ _ _ _ _ _ _ _ _     OS: Reinblack OS Pro v3.0
+  \\  _ _ _ _ _ _ _ _ _ _ _  /     Kernel: WebKit Virtual Engine Sandbox
+   \\ \\                     / /      Host: Reinblack Super Coding Simulator IDE
+    \\ \\     REINBLACK     / /       Uptime: ${Math.round(performance.now() / 1000)}s
+     \\ \\                 / /        Shell: Reinblack-JS Simulated Bash v1.0
+      \\ \\_ _ _ _ _ _ _ _/ /         Resolution: ${window.innerWidth}x${window.innerHeight}
+       \\_ _ _ _ _ _ _ _ _/          Browser Host: ${navigator.userAgent.split(' ').pop()}
+                                    IDE Core: Google Grounded Gemini-2.5-Flash
+`;
+                    break;
+                case 'date':
+                    outputRow.innerText = new Date().toString();
+                    break;
+                default:
+                    outputRow.innerText = `Command '${primaryCmd}' not found. Enter 'help' for terminal directory guidelines.`;
+            }
+
+            historyContainer.appendChild(outputRow);
+            historyContainer.scrollTop = historyContainer.scrollHeight;
+        }
+
+        // Linter/Diagnostics Engine to evaluate code bugs
+        function runDiagnosticsCheck(openSidebar = true) {
+            const activeFile = workspace.files.find(f => f.id === workspace.activeFileId);
+            if (!activeFile) return;
+
+            const code = document.getElementById('code-editor').value;
+            activeFileProblems = [];
+
+            // 1. Bracket Check Logic
+            const checkBrackets = (open, close, bracketName) => {
+                let stack = [];
+                for (let i = 0; i < code.length; i++) {
+                    if (code[i] === open) {
+                        stack.push({ char: open, index: i });
+                    } else if (code[i] === close) {
+                        if (stack.length === 0) {
+                            activeFileProblems.push({
+                                severity: 'Error',
+                                message: `Mismatched closing bracket '${close}' found.`,
+                                line: getLineNumber(code, i),
+                                fixable: true,
+                                type: 'bracket_mismatch',
+                                payload: { char: close, index: i }
+                            });
+                        } else {
+                            stack.pop();
+                        }
+                    }
+                }
+                stack.forEach(unclosed => {
+                    activeFileProblems.push({
+                        severity: 'Error',
+                        message: `Unclosed bracket '${unclosed.char}' detected.`,
+                        line: getLineNumber(code, unclosed.index),
+                        fixable: true,
+                        type: 'unclosed_bracket',
+                        payload: { char: unclosed.char, index: unclosed.index }
+                    });
+                });
+            };
+
+            // Run structural balances for JS and CSS types
+            if (activeFile.type === 'js' || activeFile.type === 'css' || activeFile.type === 'html') {
+                checkBrackets('{', '}', 'curly braces');
+                checkBrackets('(', ')', 'parentheses');
+                checkBrackets('[', ']', 'square brackets');
+            }
+
+            // 2. HTML unclosed structures verification
+            if (activeFile.type === 'html') {
+                const tagRegex = /<([a-zA-Z1-6]+)(?:\s+[^>]*[^/])?>/g;
+                const closeTagRegex = /<\/([a-zA-Z1-6]+)>/g;
+                let tags = [];
+                let match;
+
+                while ((match = tagRegex.exec(code)) !== null) {
+                    const selfClosing = ['img', 'br', 'hr', 'input', 'link', 'meta', 'source', 'col'];
+                    if (!selfClosing.includes(match[1].toLowerCase())) {
+                        tags.push({ tag: match[1], index: match.index });
+                    }
+                }
+
+                while ((match = closeTagRegex.exec(code)) !== null) {
+                    const expected = tags.pop();
+                    if (expected && expected.tag.toLowerCase() !== match[1].toLowerCase()) {
+                        activeFileProblems.push({
+                            severity: 'Warning',
+                            message: `HTML tags mismatch. Expected closure of </${expected.tag}> but instead encountered </${match[1]}>.`,
+                            line: getLineNumber(code, match.index),
+                            fixable: true,
+                            type: 'tag_mismatch',
+                            payload: { expected: expected.tag, actual: match[1], index: match.index }
+                        });
+                    }
+                }
+
+                tags.forEach(unclosedHtmlTag => {
+                    activeFileProblems.push({
+                        severity: 'Warning',
+                        message: `HTML element <${unclosedHtmlTag.tag}> is opened but never properly closed.`,
+                        line: getLineNumber(code, unclosedHtmlTag.index),
+                        fixable: true,
+                        type: 'unclosed_tag',
+                        payload: { tag: unclosedHtmlTag.tag, index: unclosedHtmlTag.index }
+                    });
+                });
+            }
+
+          // Render Results inside panel UI
+            renderDiagnosticsUI();
+
+            if (openSidebar && activeFileProblems.length > 0) {
+                switchBottomPanelTab('problems');
+            }
+        }
+
+        function getLineNumber(fullText, index) {
+            return fullText.substring(0, index).split('\n').length;
+        }
+
+        // Draw and list active system bugs inside problems panel
+        function renderDiagnosticsUI() {
+            const container = document.getElementById('bottom-panel-problems');
+            const editorAlertIcon = document.getElementById('editor-alert-icon');
+            const editorAlertCount = document.getElementById('editor-alert-count');
+
+            container.innerHTML = '';
+
+            if (activeFileProblems.length === 0) {
+                container.innerHTML = `
+                    <div class="flex items-center space-x-2 py-2 text-vscode-lightText">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-green-500"></i>
+                        <span class="text-xs font-semibold">No diagnostic warnings reported. Code structures look balanced!</span>
+                    </div>
+                `;
+                editorAlertIcon.classList.add('hidden');
+                return;
+            }
+
+            // Draw notifications
+            editorAlertIcon.classList.remove('hidden');
+            editorAlertCount.innerText = `${activeFileProblems.length} issues`;
+
+            activeFileProblems.forEach((prob, idx) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between text-xs py-1 border-b border-vscode-border/30 hover:bg-vscode-active/30 px-1';
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2 truncate">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-red-400 shrink-0"></i>
+                        <span class="font-bold text-red-400 font-mono">Line ${prob.line}:</span>
+                        <span class="text-vscode-text truncate">${escapeHTML(prob.message)}</span>
+                    </div>
+                    ${prob.fixable ? `
+                        <button onclick="fixSpecificBug(${idx})" class="text-[10px] bg-yellow-600/30 text-yellow-300 hover:bg-yellow-600 border border-yellow-600/50 hover:text-white px-2 py-0.5 rounded transition">
+                            Fix Bug
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function fixSpecificBug(idx) {
+            const prob = activeFileProblems[idx];
+            if (!prob) return;
+
+            const editor = document.getElementById('code-editor');
+            let code = editor.value;
+
+            if (prob.type === 'unclosed_bracket') {
+                const mapCloser = { '{': '}', '(': ')', '[': ']' };
+                const missingChar = mapCloser[prob.payload.char];
+                if (missingChar) {
+                    code += `\n${missingChar}`;
+                }
+            } else if (prob.type === 'bracket_mismatch') {
+                const index = prob.payload.index;
+                code = code.slice(0, index) + code.slice(index + 1);
+            } else if (prob.type === 'unclosed_tag') {
+                code += `\n</${prob.payload.tag}>`;
+            } else if (prob.type === 'tag_mismatch') {
+                const index = prob.payload.index;
+                const searchStr = `</${prob.payload.actual}>`;
+                const replacementStr = `</${prob.payload.expected}>`;
+                code = code.slice(0, index) + replacementStr + code.slice(index + searchStr.length);
+            }
+
+            editor.value = code;
+            handleEditorInput({ inputType: "insertText" });
+            runDiagnosticsCheck(false);
+            alertBox("Applied syntax fix parameters successfully!");
+        }
+
+        function runAutoFix() {
+            if (activeFileProblems.length === 0) {
+                alertBox("No code structural problems detected.");
+                return;
+            }
+            let limitCount = 0;
+            while (activeFileProblems.length > 0 && limitCount < 10) {
+                fixSpecificBug(0);
+                limitCount++;
+            }
+            alertBox("Auto-Correction completed! Active scripts have been formatted and balanced.");
+        }
+
+        // Run Project with integrated console hooking wrapper injection
+        function runProject() {
+            const currentActive = workspace.files.find(f => f.id === workspace.activeFileId);
+            if (currentActive) {
+                currentActive.content = document.getElementById('code-editor').value;
+                saveWorkspace();
+            }
+
+            let targetHtmlFile = workspace.files.find(f => f.name === 'index.html' || f.name.endsWith('.html'));
+            
+            if (!targetHtmlFile) {
+                alertBox("Ensure you create an index.html file to run preview frame rendering.");
+                return;
+            }
+
+            document.getElementById('preview-placeholder').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('preview-placeholder').classList.add('hidden');
+            }, 300);
+
+            let htmlCode = targetHtmlFile.content;
+
+            // Injected dynamic capture hook wrapper script
+            const logCaptureScript = `
+            <script>
+                (function() {
+                    function sendLog(type, args) {
+                        const parsedArgs = Array.from(args).map(arg => {
+                            if (typeof arg === 'object') {
+                                try { return JSON.stringify(arg); } catch(e) { return String(arg); }
+                            }
+                            return String(arg);
+                        }).join(' ');
+                        
+                        window.parent.postMessage({
+                            type: 'PREVIEW_CONSOLE_LOG',
+                            logType: type,
+                            text: parsedArgs
+                        }, '*');
+                    }
+
+                    const originalLog = console.log;
+                    const originalWarn = console.warn;
+                    const originalError = console.error;
+
+                    console.log = function() {
+                        sendLog('log', arguments);
+                        originalLog.apply(console, arguments);
+                    };
+                    console.warn = function() {
+                        sendLog('warn', arguments);
+                        originalWarn.apply(console, arguments);
+                    };
+                    console.error = function() {
+                        sendLog('error', arguments);
+                        originalError.apply(console, arguments);
+                    };
+
+                    window.onerror = function(message, source, lineno, colno, error) {
+                        window.parent.postMessage({
+                            type: 'PREVIEW_CONSOLE_LOG',
+                            logType: 'error',
+                            text: message + " (at " + (source ? source.split('/').pop() : 'inline') + ":" + lineno + ")"
+                        }, '*');
+                        return false;
+                    };
+                })();
+            <\/script>
+            `;
+
+            // Insert hook immediately at head opening
+            htmlCode = htmlCode.replace('<head>', '<head>' + logCaptureScript);
+
+            // Inline css stylesheets
+            const styleSheets = workspace.files.filter(f => f.type === 'css');
+            styleSheets.forEach(css => {
+                const linkTagRegex = new RegExp(`<link[^>]*href=["']${css.name}["'][^>]*>`, 'gi');
+                if (linkTagRegex.test(htmlCode)) {
+                    htmlCode = htmlCode.replace(linkTagRegex, `<style>${css.content}</style>`);
+                } else {
+                    htmlCode = htmlCode.replace('</head>', `<style>${css.content}</style></head>`);
+                }
+            });
+
+            // Inline script files
+            const scriptFiles = workspace.files.filter(f => f.type === 'js');
+            scriptFiles.forEach(js => {
+                const scriptTagRegex = new RegExp(`<script[^>]*src=["']${js.name}["'][^>]*><\\/script>`, 'gi');
+                if (scriptTagRegex.test(htmlCode)) {
+                    htmlCode = htmlCode.replace(scriptTagRegex, `<script>${js.content}<\/script>`);
+                } else {
+                    htmlCode = htmlCode.replace('</body>', `<script>${js.content}<\/script></body>`);
+                }
+            });
+
+            const iframe = document.getElementById('live-preview');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            
+            iframeDoc.open();
+            iframeDoc.write(htmlCode);
+            iframeDoc.close();
+            
+            document.getElementById('address-bar-url').innerText = `http://reinblacks-engine.local/${targetHtmlFile.name}`;
+        }
+
+        function refreshPreview() {
+            runProject();
+        }
+
+        function togglePreviewMode() {
+            const previewPane = document.getElementById('preview-pane');
+            const editorView = document.getElementById('code-editor').parentNode.parentNode;
+            isPreviewFullscreen = !isPreviewFullscreen;
+            
+            if (isPreviewFullscreen) {
+                previewPane.classList.add('hidden');
+                editorView.classList.remove('md:flex-1');
+                editorView.classList.add('w-full');
+            } else {
+                previewPane.classList.remove('hidden');
+                editorView.classList.add('md:flex-1');
+            }
+        }
+
+        // Modal Action Handlers
+        function showNewFileModal() {
+            document.getElementById('new-file-modal').classList.remove('hidden');
+            document.getElementById('modal-file-name').focus();
+        }
+
+        function closeNewFileModal() {
+            document.getElementById('new-file-modal').classList.add('hidden');
+            document.getElementById('modal-file-name').value = '';
+        }
+
+        function createNewFileSubmit() {
+            const rawName = document.getElementById('modal-file-name').value.trim();
+            const templateType = document.getElementById('modal-file-type').value;
+
+            if (!rawName) {
+                alertBox("Please input a valid filename.");
+                return;
+            }
+
+            let finalName = rawName;
+            let finalType = templateType;
+            if (finalName.endsWith('.html')) finalType = 'html';
+            else if (finalName.endsWith('.css')) finalType = 'css';
+            else if (finalName.endsWith('.js')) finalType = 'js';
+            else {
+                finalName += `.${templateType}`;
+            }
+
+            if (workspace.files.some(f => f.name.toLowerCase() === finalName.toLowerCase())) {
+                alertBox("File with same filename already exists.");
+                return;
+            }
+
+let bodyContent = '';
+            if (finalType === 'html') {
+                bodyContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${finalName}</title>
+</head>
+<body class="bg-[#121214] text-white p-8">
+    <h1 class="text-3xl font-bold">New HTML Resource Panel</h1>
+    <p class="text-gray-400 mt-2">Constructed with Reinblack Super Coding</p>
+</body>
+</html>`;
+            } else if (finalType === 'css') {
+                bodyContent = `/* Stylesheet ${finalName} */\nbody {\n  margin: 0;\n  padding: 0;\n}`;
+            } else {
+                bodyContent = `// Javascript module ${finalName}\nconsole.log('Reinblack Engine initialized ${finalName}');`;
+            }
+
+            const newFile = {
+                id: finalName.replace('.', '-'),
+                name: finalName,
+                type: finalType,
+                content: bodyContent
+            };
+
+            workspace.files.push(newFile);
+            closeNewFileModal();
+            setActiveFile(newFile.id);
+            renderFilesList();
+            renderTabs();
+        }
+
+        function deleteFile(id) {
+            if (workspace.files.length <= 1) {
+                alertBox("Your explorer must contain at least one workspace element.");
+                return;
+            }
+            const confirmDel = confirmCustom(`Are you sure you want to permanently delete this file?`);
+            if (confirmDel) {
+                workspace.files = workspace.files.filter(f => f.id !== id);
+                if (workspace.activeFileId === id) {
+                    workspace.activeFileId = workspace.files[0].id;
+                }
+                renderFilesList();
+                renderTabs();
+                setActiveFile(workspace.activeFileId);
+            }
+        }
+
+        function renameFilePrompt(id) {
+            const file = workspace.files.find(f => f.id === id);
+            if (!file) return;
+
+            const newName = promptCustom(`Rename ${file.name} to:`, file.name);
+            if (newName && newName.trim() !== '' && newName !== file.name) {
+                const cleanName = newName.trim();
+                if (workspace.files.some(f => f.name.toLowerCase() === cleanName.toLowerCase() && f.id !== id)) {
+                    alertBox("Filename conflict already exists.");
+                    return;
+                }
+                file.name = cleanName;
+                if (cleanName.endsWith('.html')) file.type = 'html';
+                else if (cleanName.endsWith('.css')) file.type = 'css';
+                else if (cleanName.endsWith('.js')) file.type = 'js';
+
+                renderFilesList();
+                renderTabs();
+                if (workspace.activeFileId === id) {
+                    document.getElementById('status-file').innerText = cleanName;
+                }
+                saveWorkspace();
+            }
+        }
+
+        function downloadProject() {
+            const jsonStr = JSON.stringify(workspace, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `reinblack-super-coding-workspace.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function mobileNav(tab) {
+            const sidebar = document.getElementById('sidebar-panel');
+            const editorView = document.getElementById('code-editor').parentNode.parentNode;
+            const previewPane = document.getElementById('preview-pane');
+
+            const btns = ['explorer', 'editor', 'diagnostics', 'preview', 'copilot'];
+            btns.forEach(b => {
+                const button = document.getElementById(`mobile-btn-${b}`);
+                if (!button) return;
+                button.classList.remove('text-vscode-accent');
+                button.classList.add('text-vscode-lightText');
+            });
+            document.getElementById(`mobile-btn-${tab}`).classList.add('text-vscode-accent');
+            document.getElementById(`mobile-btn-${tab}`).classList.remove('text-vscode-lightText');
+
+            if (tab === 'explorer') {
+                sidebar.classList.remove('hidden');
+                sidebar.style.width = '100%';
+                switchSidebarTab('explorer');
+                editorView.classList.add('hidden');
+                previewPane.classList.add('hidden');
+            } else if (tab === 'editor') {
+                sidebar.classList.add('hidden');
+                editorView.classList.remove('hidden');
+                editorView.classList.add('w-full');
+                previewPane.classList.add('hidden');
+            } else if (tab === 'diagnostics') {
+                sidebar.classList.remove('hidden');
+                sidebar.style.width = '100%';
+                switchSidebarTab('explorer');
+                switchBottomPanelTab('problems');
+                editorView.classList.remove('hidden');
+                previewPane.classList.add('hidden');
+            } else if (tab === 'preview') {
+                sidebar.classList.add('hidden');
+                editorView.classList.add('hidden');
+                previewPane.classList.remove('hidden');
+                previewPane.classList.add('w-full');
+                runProject();
+            } else if (tab === 'copilot') {
+                sidebar.classList.remove('hidden');
+                sidebar.style.width = '100%';
+                switchSidebarTab('copilot');
+                editorView.classList.add('hidden');
+                previewPane.classList.add('hidden');
+            }
+        }
+
+        function alertBox(message) {
+            const div = document.createElement('div');
+            div.className = 'fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 select-none';
+            div.innerHTML = `
+                <div class="bg-vscode-sidebar border border-vscode-border rounded-lg p-5 max-w-sm w-full shadow-2xl animate-in fade-in zoom-in duration-200">
+                    <p class="text-sm text-white font-medium mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button id="alert-ok-btn" class="px-4 py-1.5 bg-vscode-accent hover:bg-vscode-accentHover text-white rounded text-xs transition font-semibold">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(div);
+            return new Promise((resolve) => {
+                document.getElementById('alert-ok-btn').onclick = () => {
+                    div.remove();
+                    resolve();
+                };
+            });
+        }
+
+        function confirmCustom(message) {
+            return confirm(message);
+        }
+
+        function promptCustom(message, defaultVal) {
+            return prompt(message, defaultVal);
+        }
+
+        /* ------------------------------------------------------------- */
+        /* Google Gemini Engine Copilot Integration with Grounded Search */
+        /* ------------------------------------------------------------- */
+        
+        async function fetchGeminiEngine(promptText, codeContext = "") {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const systemPrompt = `You are Reinblack's Super Coding Assistant, a professional software engineer with real-time access to Google Grounded Search.
+Current Active File: ${document.getElementById('status-file').innerText}
+Current Active Code Context:
+\`\`\`
+${codeContext}
+\`\`\``;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                tools: [{ "google_search": {} }]
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                } catch (err) {}
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2;
+            }
+            throw new Error("API Connection Timeout. Please check your network connection or try again later.");
+        }
+
+        async function askCopilot() {
+            const inputEl = document.getElementById('ai-input');
+            const query = inputEl.value.trim();
+            if (!query) return;
+
+            const chatMessages = document.getElementById('chat-messages');
+            const sendBtn = document.getElementById('btn-send-ai');
+
+            const userBubble = document.createElement('div');
+            userBubble.className = 'bg-vscode-active text-white p-2.5 rounded self-end max-w-[90%] text-xs space-y-1 ml-auto shadow';
+            userBubble.innerHTML = `
+                <div class="flex items-center space-x-1 text-[10px] text-vscode-lightText mb-1 justify-end">
+                    <span>Reinblack User</span>
+                    <i data-lucide="user" class="w-3 h-3"></i>
+                </div>
+                <div class="whitespace-pre-wrap">${escapeHTML(query)}</div>
+            `;
+            chatMessages.appendChild(userBubble);
+            inputEl.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+
+            const aiBubble = document.createElement('div');
+            aiBubble.className = 'bg-black/30 text-vscode-text p-2.5 rounded self-start max-w-[95%] text-xs space-y-1 border border-vscode-border shadow';
+            aiBubble.innerHTML = `
+                <div class="flex items-center space-x-1.5 text-[10px] text-vscode-accent font-semibold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 animate-spin"></i>
+                    <span>Gemini Web Searching...</span>
+                </div>
+                <div class="text-vscode-lightText animate-pulse mt-1">Interrogating Google search engine parameters...</div>
+            `;
+            chatMessages.appendChild(aiBubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+
+            sendBtn.disabled = true;
+            sendBtn.classList.add('opacity-50');
+
+            try {
+                const currentCode = document.getElementById('code-editor').value;
+                const result = await fetchGeminiEngine(query, currentCode);
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+                const sources = result.candidates?.[0]?.groundingMetadata?.groundingAttributions || [];
+                const htmlResponse = marked.parse(text);
+
+              let sourcesHTML = "";
+                if (sources.length > 0) {
+                    sourcesHTML = `
+                        <div class="mt-3 pt-2 border-t border-vscode-border/50 text-[10px] text-vscode-lightText">
+                            <p class="font-semibold flex items-center space-x-1 text-vscode-accent mb-1">
+                                <i data-lucide="search" class="w-3 h-3"></i>
+                                <span>Grounded Search References:</span>
+                            </p>
+                            <ul class="space-y-1 list-none">
+                    `;
+                    sources.forEach((source, index) => {
+                        const url = source.web?.uri || "#";
+                        const title = source.web?.title || "Search Result";
+                        if (index < 4) {
+                            sourcesHTML += `
+                                <li class="truncate">
+                                    <a href="${url}" target="_blank" class="hover:underline text-cyan-400 font-mono">${index + 1}. ${escapeHTML(title)}</a>
+                                </li>
+                            `;
+                        }
+                    });
+                    sourcesHTML += `</ul></div>`;
+                }
+
+                aiBubble.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px] text-vscode-accent font-semibold mb-1">
+                        <div class="flex items-center space-x-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Reinblack Gemini AI</span>
+                        </div>
+                    </div>
+                    <div class="markdown-body text-xs">${htmlResponse}</div>
+                    ${sourcesHTML}
+                `;
+
+                const codeBlocks = aiBubble.querySelectorAll('pre code');
+                codeBlocks.forEach(block => {
+                    const blockPre = block.parentElement;
+                    blockPre.classList.add('relative', 'group');
+                    
+                    const btn = document.createElement('button');
+                    btn.className = 'absolute right-2 top-2 bg-vscode-accent hover:bg-vscode-accentHover text-white px-2 py-1 rounded text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity';
+                    btn.textContent = 'Apply Code';
+                    btn.onclick = () => {
+                        const codeContent = block.innerText;
+                        applyCodeSnippetToEditor(codeContent);
+                    };
+                    blockPre.appendChild(btn);
+                });
+
+            } catch (err) {
+                aiBubble.innerHTML = `
+                    <div class="flex items-center space-x-1 text-red-400 font-semibold text-[10px]">
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                        <span>System Error Connection Failure</span>
+                    </div>
+                    <p class="text-xs text-vscode-lightText mt-1">${err.message}</p>
+                `;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-50');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                lucide.createIcons();
+            }
+        }
+
+        function applyCodeSnippetToEditor(code) {
+            const editor = document.getElementById('code-editor');
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.value = editor.value.substring(0, start) + code + editor.value.substring(end);
+            handleEditorInput({ inputType: "insertText" });
+            alertBox("Applied AI code block directly!");
+        }
+
+        function clearChat() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="bg-vscode-active/40 p-2.5 rounded border border-vscode-border">
+                    <p class="text-xs font-semibold text-vscode-accent mb-1">Reinblack Engine Refreshed</p>
+                    <p class="text-xs text-vscode-lightText">Chat memory cleared. Ask me questions, generate landing pages, or search real-time documentation!</p>
+                </div>
+            `;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // Close dropdown when clicking outside editor elements
+        document.addEventListener('click', (e) => {
+            if (e.target.id !== 'code-editor' && !e.target.closest('#suggestions-dropdown')) {
+                closeSuggestions();
+            }
+            if (!e.target.closest('#theme-dropdown') && !e.target.closest('[title="Themes Panel"]')) {
+                document.getElementById('theme-dropdown').classList.add('hidden');
+            }
+        });
+
+        // Window Init
+        window.onload = function() {
+            initWorkspace();
+            runProject();
+        };
+    </script>
+</body>
+</html>
